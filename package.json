@@ -36,13 +36,13 @@
   },
   "devDependencies": {
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.0"
+    "lint-staged": "^17.6.3"
   },
   "lint-staged": {
     "*.{js,jsx,py}": "make lint",
     "apps/backend/src/**/{tests/**,test_*.py,*_test.py,conftest.py}": "echo '🚫 Tests blocked from prod paths' && exit 1"
   },
   "dependencies": {
-    "@lottiefiles/dotlottie-react": "^0.19.16"
+    "@lottiefiles/dotlottie-react": "^0.22.3"
   }
 }
