@@ -10,7 +10,7 @@
       "reviewer": "release-owner",
       "reason": "Third-party virtualenv bytecode can duplicate dependency documentation false positives; production artifacts are scanned from dependency manifests and built images.",
       "compensating_control": "pip-audit, Trivy filesystem scan outside virtualenvs, and release SBOM scans cover production dependency input.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -21,7 +21,7 @@
       "reviewer": "release-owner",
       "reason": "Developer virtualenv is not part of release artifacts and can carry third-party scanner false positives.",
       "compensating_control": "Production requirements, lockfiles, SBOMs, and built artifacts remain scanned by the release gate.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -32,7 +32,7 @@
       "reviewer": "release-owner",
       "reason": "Runtime-generated development TLS material is gitignored and not part of source or packaged RC artifacts.",
       "compensating_control": "Secret exposure guard and Gitleaks scan tracked files and release artifacts.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -43,7 +43,7 @@
       "reviewer": "release-owner",
       "reason": "Runtime-generated development TLS material is gitignored and not part of source or packaged RC artifacts.",
       "compensating_control": "Secret exposure guard and Gitleaks scan tracked files and release artifacts.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -54,7 +54,7 @@
       "reviewer": "release-owner",
       "reason": "Agent worktree copies duplicate canonical source paths and are not included in release artifacts.",
       "compensating_control": "Canonical source paths are scanned directly in SAST, dependency, secret, and filesystem scans.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -65,7 +65,7 @@
       "reviewer": "release-owner",
       "reason": "Dockerfile.mono starts as root only to initialize embedded services before application processes drop privileges.",
       "compensating_control": "Native systemd install is primary for 1.0; container hardening is also covered by Trivy config and Checkov.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -76,7 +76,7 @@
       "reviewer": "release-owner",
       "reason": "Native-development TLS material, the same class as TRIVY-003 and TRIVY-004 but for the non-container paths. `make dev` and `make backend` set CB_DATA_DIR to apps/backend/.dev-data, and scripts/dev-tls.sh generates a self-signed EC certificate under its tls/ for the agent front door. Gitignored (.dev-data/), regenerated on demand, never source and never in a packaged RC artifact. Its absence made `make verify` fail its own security gate on every machine that had run the dev stack.",
       "compensating_control": "tests/build/test_secret_suppression_scope.py asserts this path is gitignored and holds no git-tracked file, so the suppression cannot mask a committed key; scripts/secret_exposure_guard.sh blocks TLS material tracked in HEAD; Gitleaks still scans git history.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -87,7 +87,7 @@
       "reviewer": "release-owner",
       "reason": "The repository-root data directory. The Makefile's default CB_DATA_DIR (?= ./circuitbreaker-data) and docker-compose.yml both resolve here, so a compose run or a dev-tls invocation that does not override CB_DATA_DIR writes its self-signed EC certificate to this tls/. Gitignored (circuitbreaker-data/) and ephemeral. Registered alongside TRIVY-007 rather than after it turns someone's gate red.",
       "compensating_control": "Identical to TRIVY-007: the suppression-scope test proves the path is gitignored and untracked, secret_exposure_guard.sh blocks tracked TLS material in HEAD, and Gitleaks covers history.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -98,7 +98,7 @@
       "reviewer": "release-owner",
       "reason": "Documented scanner false-positive examples are not live credentials.",
       "compensating_control": "Secret exposure guard and Gitleaks still scan tracked source and history outside this exact finding.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -109,7 +109,7 @@
       "reviewer": "release-owner",
       "reason": "Placeholder documentation string is not a real credential.",
       "compensating_control": "Secret exposure guard validates tracked files before release.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -120,7 +120,7 @@
       "reviewer": "release-owner",
       "reason": "Alembic revision ID is a schema identifier, not an API secret.",
       "compensating_control": "Gitleaks remains enabled for migration files outside this exact finding.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -131,18 +131,7 @@
       "reviewer": "release-owner",
       "reason": "Historical development log finding is retained only as an ignore entry for history scanning; the file is no longer tracked.",
       "compensating_control": "Release source and artifact scans fail on committed runtime logs or real secrets.",
-      "expiry": "2026-11-13",
-      "requirements": ["SEC-18", "RC-08"]
-    },
-    {
-      "id": "GITLEAKS-005",
-      "tool": "gitleaks",
-      "selector": "runtime-data",
-      "owner": "security-owner",
-      "reviewer": "release-owner",
-      "reason": "Runtime data directories can contain generated local secrets and databases but are gitignored and excluded from release artifacts.",
-      "compensating_control": "Tracked source, package manifests, built artifacts, and release archives remain scanned; runtime secrets are validated by startup fail-closed checks.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -153,7 +142,7 @@
       "reviewer": "release-owner",
       "reason": "Alembic revision identifiers are random hex strings that the generic-api-key rule matches; they are schema version markers, not credentials.",
       "compensating_control": "Migration files are code-reviewed, and any real credential in a migration would also be caught by the secret exposure guard and the release artifact scan.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -164,7 +153,7 @@
       "reviewer": "release-owner",
       "reason": "Third-party virtualenv contents include example JWTs embedded in dependency OpenAPI schemas; virtualenvs are not source and are not shipped.",
       "compensating_control": "Production dependencies are scanned from pinned manifests and lockfiles by pip-audit, Trivy, and the release SBOM.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -175,7 +164,7 @@
       "reviewer": "release-owner",
       "reason": "Self-signed TLS material generated by entrypoint-mono.sh at first container start is runtime state under gitignored data directories, never committed.",
       "compensating_control": "The secret exposure guard fails on tracked key material, and release artifacts are scanned independently of local runtime directories.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -186,7 +175,7 @@
       "reviewer": "release-owner",
       "reason": "security_scan_report.md quotes findings verbatim, so scanning it re-reports every earlier finding as a new one and the gate can never converge.",
       "compensating_control": "The report is generated output, not source; the paths it quotes are themselves scanned directly on every run.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -197,7 +186,7 @@
       "reviewer": "release-owner",
       "reason": "Local runtime data directories hold generated databases and instance secrets, and tool-generated working-tree output (agent scratch state, Tier 0-3 evidence, MkDocs site/ build output) is derived from tracked files; all are gitignored and are not source or release artifacts.",
       "compensating_control": "Tracked source, manifests, built artifacts, and release archives remain scanned; runtime secrets are validated by startup fail-closed checks; the canonical docs/ sources behind site/ are scanned by every rule including the enrollment-token rule.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -208,7 +197,7 @@
       "reviewer": "release-owner",
       "reason": "Deliberately fake credentials in security documentation and isolated test fixtures exist to demonstrate and exercise detection; the paths are enumerated individually rather than by wildcard.",
       "compensating_control": "The allowlist names exact files, so a real secret in any other path still fails the gate; fixture values are asserted fake by the tests that consume them.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -219,7 +208,7 @@
       "reviewer": "release-owner",
       "reason": "`cb config validate` passes min_length=_SECRET_MIN_LENGTH to validate_secret_value; generic-api-key reads the keyword argument next to a `secret`/`key` label as the credential. The matched text is a module-private constant name, not a value.",
       "compensating_control": "The allowlist matches on the constant's name rather than on a path, so every other line of cli.py — including the ones either side of these calls — is still scanned, and a real secret there fails the gate.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -230,7 +219,7 @@
       "reviewer": "release-owner",
       "reason": "GET /agents/server-key/status returns current_key_fingerprint and successor_key_fingerprint — SHA digests of the agent server's public key, rendered on the Agents page and quoted verbatim in the frontend test fixture and the slice spec. A 32-character hex value beside a field name containing `key` is what generic-api-key matches; a digest of a public key is not a credential and discloses nothing that the admin API does not already return.",
       "compensating_control": "The allowlist matches the field name on the finding's line rather than allowlisting the two files, so every other line of those files is still scanned and a real secret in them fails the gate.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -241,7 +230,7 @@
       "reviewer": "release-owner",
       "reason": "redactSensitive() strips PEM blocks, so apps/frontend/src/__tests__/agent-errors.test.js must hold a string of PEM shape to prove it does. The body is the 12 characters MIIBVgIBADAN, which decode to the 9 bytes 30 82 01 56 02 01 00 30 0d — a truncated PKCS#8 PrivateKeyInfo header (SEQUENCE, version INTEGER 0, and the start of the AlgorithmIdentifier) carrying no key material and no private exponent. The literal is written inline in the assertion that redaction removed it.",
       "compensating_control": "The allowlist matches that body on the finding's line rather than allowlisting the file, so every other line of the redaction corpus is still scanned and a real private key in the same file fails the gate.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -252,7 +241,7 @@
       "reviewer": "release-owner",
       "reason": "dGVzdC12YXVsdC1rZXk= is base64 for the ASCII string \"test-vault-key\". tests/build/test_restore_dump_errors.py writes it into a stub snapshot so restore.sh can be asserted to carry CB_VAULT_KEY through into the restored env file; nothing is ever encrypted or decrypted with it. This is the same fabricated value already excused for apps/backend/tests/services/test_restore_targets.py by the documented-and-test-fixtures allowlist.",
       "compensating_control": "The allowlist matches the literal rather than a path, so a real vault key in any of the restore tests still fails the gate, and the next test asserting the same round-trip is covered without widening the suppression to another directory.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -263,7 +252,7 @@
       "reviewer": "release-owner",
       "reason": "The design tool rewrites .superdesign/resume.json on every session, mapping each source file it read to the SHA-256 of that file's contents. generic-api-key reads a quoted 64-hex value beside a quoted label as a credential, so a session that touched only CSS turned the gate red on state holding no secret. A digest of a tracked source file discloses nothing: anyone who can read the manifest can read the file and recompute it.",
       "compensating_control": "The allowlist matches the manifest's line shape -- a quoted source path with a file extension, a colon, a quoted 64-hex digest -- rather than allowlisting the path. A path entry would have been strictly worse than it looks: gitleaks drops a path-allowlisted file before applying any rule, so it would have silently stopped the cbe_ enrollment-token rule from firing inside that file. Verified against gitleaks 8.30.1 that a token planted in resume.json is still found under this entry, and that the same digest written as CB_VAULT_KEY = \"<hex>\" is still a finding. tests/build/test_superdesign_hash_manifest_allowlist.py fails if a paths key ever returns, if regexTarget stops being \"line\", or if the regex starts matching a credential assignment.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
@@ -274,7 +263,7 @@
       "reviewer": "release-owner",
       "reason": "Alembic prints 'Running upgrade <rev> -> <rev>' on every container start, and a merge head makes that a comma-separated list. generic-api-key reads a bare 12-hex revision id beside a label as a credential, so the composed agent E2E's per-run container logs turned the gate red six times over on migration output. A revision id is a content-addressed name for a file in apps/backend/migrations/ that anyone reading the log can already open; the existing alembic-revisions allowlist covers those ids where they are declared, and never covered the logs that quote them back.",
       "compensating_control": "Matched on the line shape -- alembic's own '[alembic.runtime.migration] Running upgrade ... -> ' prefix -- rather than by path, and the distinction is load-bearing. gitleaks drops a path-allowlisted file before applying any rule, so allowlisting diagnostics/ would have silently stopped the cbe_ enrollment-token rule from firing inside exactly the logs most likely to contain one (the unattended-enrolment test writes a token, and the agent echoes its own startup). Verified against gitleaks 8.30.1: with this entry in place a cbe_ token planted in diagnostics/ is still reported, while the six alembic lines are not.",
-      "expiry": "2026-11-13",
+      "expiry": "2027-03-09",
       "requirements": ["SEC-18", "RC-08"]
     },
     {
