@@ -16,11 +16,11 @@
     "clsx": "^2.1.1",
     "d3-force": "^3.0.0",
     "d3-hierarchy": "^3.1.2",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "framer-motion": "^11.18.2",
     "graphology": "^0.26.0",
     "graphology-layout-forceatlas2": "^0.10.1",
-    "i18next": "^25.5.2",
+    "i18next": "^26.7.2",
     "i18next-browser-languagedetector": "^8.2.0",
     "i18next-http-backend": "^4.0.2",
     "lottie-react": "^2.4.1",
@@ -32,7 +32,7 @@
     "react-dom": "^18.3.0",
     "react-i18next": "^15.7.3",
     "react-markdown": "^9.0.1",
-    "react-router-dom": "^7.18.4",
+    "react-router-dom": "^7.18.7",
     "react-select": "^5.10.2",
     "react-syntax-highlighter": "^16.1.1",
     "reactflow": "^11.11.4",
@@ -86,7 +86,7 @@
     "@types/react": "^18.3.28",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^5.1.4",
-    "@vitest/coverage-v8": "^4.1.11",
+    "@vitest/coverage-v8": "^4.1.12",
     "elkjs": "^0.12.0",
     "eslint": "^9.39.3",
     "eslint-plugin-react": "^7.37.5",
@@ -105,8 +105,8 @@
     "rollup-plugin-visualizer": "^6.0.11",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.70.1",
+    "typescript-eslint": "^8.75.0",
     "vite": "^7.3.1",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }

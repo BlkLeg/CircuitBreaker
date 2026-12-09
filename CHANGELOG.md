@@ -245,16 +245,25 @@ dependencies for published advisories.
   excessive CPU. `pyasn1` is used by the SNMP stack that SNMP discovery and
   polling rely on.
 - Updated backend dependencies for newly published advisories: Pillow 13.0.0,
-  dnspython 2.9.1, and certifi 2026.10.23, which drops the compromised emSign
-  root certificates. Mako, which Alembic uses to render migration scripts, is
-  updated to 1.4.3 for CVE-2026-102991, a medium-severity advisory.
-- The agent is built with Go 1.26.10 and `golang.org/x/net` 0.62.0 (with
-  `x/crypto` 0.58.0 and `x/sys` 0.49.0), for ten standard-library
+  dnspython 2.9.2, and certifi 2026.10.23, which drops the compromised emSign
+  root certificates. dnspython 2.9.2 fixes GHSA-vvf4-9x63-8xvv, a
+  high-severity advisory where a crafted WKS record in zone-file text could
+  exhaust memory. Mako, which Alembic uses to render migration scripts, is
+  updated to 1.4.3 for CVE-2026-102991, a medium-severity advisory. The
+  build-time packages setuptools (84.2.1, GHSA-xmj3-9gf7-h52w) and filelock
+  (4.4.1, 30 advisories) are updated too; neither ships in the images.
+- The agent is built with Go 1.26.12 and `golang.org/x/net` 0.63.0 (with
+  `x/crypto` 0.60.0 and `x/sys` 0.50.0), for eleven standard-library
   vulnerabilities in `net/http`, `crypto/tls`, `crypto/x509` and
-  `net/textproto` that its code can reach. `x/net` 0.62.0 also fixes two
-  advisories in its `html` package (CVE-2026-78661, CVE-2026-97045), which
-  the agent does not use. Update your agents along with the server.
-- Updated frontend dependencies: `dompurify` 3.4.17 and `follow-redirects`
+  `net/textproto` that its code can reach, the latest being CVE-2026-97054.
+  `x/net` also fixes two advisories in its `html` package (CVE-2026-78661,
+  CVE-2026-97045), which the agent does not use. `gorilla/websocket` moves
+  to commit d67f41855da4 for GO-2026-6278: v1.5.3 generated WebSocket mask
+  keys with `math/rand`, and no tagged release has the fix yet. Update your
+  agents along with the server.
+- Updated frontend dependencies: `dompurify` 3.5.1 (two `SAFE_FOR_TEMPLATES`
+  bypasses, GHSA-qm7q-q8h9-jg8q and GHSA-hrxw-jjj6-2g2j), `react-router`
+  7.18.7, `i18next` 26.7.2 (GHSA-6jcc-5g8w-32mx) and `follow-redirects`
   1.16.2, which ship in the web app, and several build-time packages,
   including Vite 7.3.7 and `undici`. Moving to Tailwind 4 and lint-staged 17
   removes `braces`, for which every version carries a high-severity advisory,

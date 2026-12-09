@@ -55,7 +55,8 @@ dependencies = [
     "scapy>=2.5; python_version < \"4.0\"",
     "netaddr>=0.10",
     "apscheduler>=3.11.3",
-    "dnspython>=2.9.0",
+    # Floor: 2.9.2 fixes GHSA-vvf4-9x63-8xvv (WKS record from_text() memory/CPU exhaustion).
+    "dnspython>=2.9.2",
     "httpx>=0.27",
     # Floor: 4.14.2 is the fixed release for CVE-2026-63374 (IDNA 2003 host
     # encoding in TLSStream), CVE-2026-64847 and CVE-2026-63349. CI installs
@@ -149,11 +150,11 @@ dev = [
     "bandit>=1.7.0",
     "pip-audit>=2.7.0",
     # Security floors for transitive packages retained in the all-groups lock.
-    "filelock>=4.2.1",
+    "filelock>=4.3.0",
     "msgpack>=1.2.3",
     "pip>=26.1.2",
     "pymdown-extensions>=11.0.1",
-    "setuptools>=83.0.0",
+    "setuptools>=84.1.0",
 ]
 security = [
     "bandit>=1.7.0",
