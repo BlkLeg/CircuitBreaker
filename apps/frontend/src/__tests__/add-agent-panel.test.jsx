@@ -99,6 +99,42 @@ describe('AddAgentPanel', () => {
     expect(mockToast.error).toHaveBeenCalledWith(expect.stringContaining('not readable'));
   });
 
+  it('offers the server’s remediation commands as copyable lines under the error', async () => {
+    getInstallCommand.mockRejectedValueOnce({
+      response: {
+        status: 503,
+        data: {
+          detail:
+            'Cannot obtain TLS pin for the self-signed certificate: no cert at /d/tls/fullchain.pem.',
+          remediation: ['make dev-tls', 'make dev-tls-status'],
+        },
+      },
+    });
+
+    render(<AddAgentPanel isStandalone pendingAgents={[]} />);
+
+    const fix = await screen.findByRole('list', { name: 'Commands that fix this' });
+    expect(fix).toHaveTextContent('make dev-tls');
+    expect(screen.getByRole('button', { name: 'Copy command: make dev-tls' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Copy command: make dev-tls-status' })
+    ).toBeInTheDocument();
+  });
+
+  it('shows no command list when the server offers none', async () => {
+    getInstallCommand.mockRejectedValueOnce({
+      response: {
+        status: 503,
+        data: { detail: 'The TLS certificate at /x/y.pem is not readable' },
+      },
+    });
+
+    render(<AddAgentPanel isStandalone pendingAgents={[]} />);
+
+    await screen.findByRole('alert');
+    expect(screen.queryByRole('list', { name: 'Commands that fix this' })).not.toBeInTheDocument();
+  });
+
   it('turns the admin-only 403 into an instruction rather than a raw refusal', async () => {
     getInstallCommand.mockRejectedValueOnce({ response: { status: 403, data: {} } });
 

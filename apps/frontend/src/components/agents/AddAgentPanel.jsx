@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types';
 import { getInstallCommand, mintEnrollmentToken } from '../../api/agents';
 import { useSettings } from '../../context/SettingsContext';
-import { operatorErrorMessage } from '../../lib/agentErrors';
+import { operatorErrorMessage, operatorRemediation } from '../../lib/agentErrors';
 import { agentDisplayName } from '../../lib/agentLabel';
 import { useToast } from '../common/Toast';
 import AddAgentInstallStep from './AddAgentInstallStep';
@@ -96,6 +96,7 @@ export default function AddAgentPanel({
   const [isExpanded, setIsExpanded] = useState(false);
   const [installCommand, setInstallCommand] = useState(null);
   const [installError, setInstallError] = useState(null);
+  const [installRemediation, setInstallRemediation] = useState([]);
   const [isLoadingCommand, setIsLoadingCommand] = useState(false);
   const isMountedRef = useRef(true);
 
@@ -128,6 +129,7 @@ export default function AddAgentPanel({
   const loadInstallCommand = useCallback(async () => {
     setIsLoadingCommand(true);
     setInstallError(null);
+    setInstallRemediation([]);
     try {
       const { data } = await getInstallCommand(selectedEndpoint, mintedToken?.token ?? null);
       if (isMountedRef.current) setInstallCommand(data);
@@ -138,6 +140,7 @@ export default function AddAgentPanel({
       // where the operator is already looking, and the toast is what reaches
       // them if they have scrolled past the panel by the time it answers.
       setInstallError(message);
+      setInstallRemediation(operatorRemediation(err));
       toast.error(message);
     } finally {
       if (isMountedRef.current) setIsLoadingCommand(false);
@@ -340,6 +343,7 @@ export default function AddAgentPanel({
           <AddAgentInstallStep
             installCommand={installCommand}
             errorMessage={installError}
+            remediationCommands={installRemediation}
             isLoading={isLoadingCommand}
           />
         </li>

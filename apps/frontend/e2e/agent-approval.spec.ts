@@ -104,3 +104,29 @@ test('Review on the pending fleet row opens the same dialog', async ({ page }) =
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
 });
+
+test('a missing TLS certificate shows its fix as copyable commands', async ({ page }) => {
+  await stubApi(page, OVERRIDES);
+  // Registered after stubApi, so it takes precedence over the stubbed 200.
+  await page.route('**/api/v1/agents/install-command**', (route) =>
+    route.fulfill({
+      status: 503,
+      json: {
+        detail:
+          'Cannot obtain TLS pin for the self-signed certificate: no cert at /d/tls/fullchain.pem and no certificate record in the database. Dev stack: run from the repo root, then reopen the UI at the https:// URL shown.',
+        remediation: ['make dev-tls', 'make dev-tls-status'],
+      },
+    })
+  );
+  await page.goto('/agents');
+  await waitForRouteSettled(page);
+  await page.getByRole('button', { name: 'Add agent' }).click();
+
+  const fix = page.getByRole('list', { name: 'Commands that fix this' });
+  await expect(fix).toBeVisible();
+  await expect(fix.getByRole('listitem')).toContainText(['make dev-tls', 'make dev-tls-status']);
+  await expect(
+    page.getByRole('button', { name: 'Copy command: make dev-tls', exact: true })
+  ).toBeVisible();
+  await expectNoErrorBoundary(page, 'install-command failure');
+});

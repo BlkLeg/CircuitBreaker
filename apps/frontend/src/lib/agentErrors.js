@@ -202,6 +202,28 @@ export function operatorErrorMessage(error, copy) {
   return copy.fallback;
 }
 
+// The server sends one or two; anything past this is not a remediation list.
+const MAX_REMEDIATION_COMMANDS = 4;
+
+/**
+ * Commands the server offers to fix an install failure, for copyable display.
+ *
+ * Only plain strings are kept, and a command the redactor would alter is
+ * dropped rather than shown: a command with `[redacted]` spliced into it is one
+ * that fails when pasted, which is worse than no command.
+ *
+ * @param {*} error axios error
+ * @returns {string[]}
+ */
+export function operatorRemediation(error) {
+  const commands = error?.response?.data?.remediation;
+  if (!Array.isArray(commands)) return [];
+  return commands
+    .filter((command) => typeof command === 'string' && command !== '')
+    .filter((command) => redactSensitive(command) === command)
+    .slice(0, MAX_REMEDIATION_COMMANDS);
+}
+
 /**
  * The pairing-code lookup's failure. Deliberately one message for every cause.
  *

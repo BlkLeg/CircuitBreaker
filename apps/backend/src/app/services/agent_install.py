@@ -353,12 +353,64 @@ def _tls_mode_and_pin(cert: Certificate | None) -> tuple[str, str]:
         return "self_signed", _spki_pin(live_pem)
     if cert is not None:
         return "self_signed", _spki_pin(cert.cert_pem)
-    raise ValueError(
-        "Cannot obtain TLS pin for the self-signed certificate: no cert at "
-        f"{_live_nginx_cert_path()} and no certificate record in the database. "
-        "An agent needs the pin to trust this server, so the install command "
-        "cannot be generated without it."
-    )
+    raise MissingTlsCertificate(_live_nginx_cert_path())
+
+
+class MissingTlsCertificate(ValueError):
+    """No certificate to derive an agent's TLS pin from.
+
+    A `ValueError` so every existing caller still treats it as the
+    operator-fixable 503 it always was. `remediation` carries the commands
+    that create the certificate on this deployment, for the UI to offer as
+    copyable lines rather than prose.
+    """
+
+    def __init__(self, path: Path) -> None:
+        hint, self.remediation = _missing_cert_fix(path)
+        super().__init__(
+            f"Cannot obtain TLS pin for the self-signed certificate: no cert at {path} "
+            f"and no certificate record in the database. {hint}"
+        )
+
+
+# `make backend` points CB_DATA_DIR here, and scripts/dev-tls.sh defaults to
+# the same directory, so a certificate path under it means a source checkout.
+_DEV_DATA_DIR_TAIL = ("apps", "backend", ".dev-data")
+
+
+def _missing_cert_fix(path: Path) -> tuple[str, list[str]]:
+    """A one-line hint and the commands that put a certificate at `path`.
+
+    Never "add a certificate in Settings": a `Certificate` row is only the
+    fallback pin, and when nginx serves no certificate at all an agent pinned
+    to that row has nothing matching to handshake with. What is missing is the
+    file nginx serves, and each deployment creates it differently.
+    """
+    from app.core import install_method
+
+    if path.parts[-5:-2] == _DEV_DATA_DIR_TAIL:
+        # The second command prints the https:// address to browse from: the
+        # install command hands the agent whatever address the browser used.
+        return (
+            "Dev stack: run from the repo root, then reopen the UI at the https:// URL shown.",
+            ["make dev-tls", "make dev-tls-status"],
+        )
+    method = install_method.detect_install_method()
+    if method == "docker":
+        return "Restart the container to generate one.", ["docker restart circuitbreaker"]
+    if method == "compose":
+        return (
+            "Restart from the compose directory to generate one.",
+            ["docker compose restart"],
+        )
+    if method == "binary":
+        return (
+            "Re-run the installer without --no-tls to generate one.",
+            [install_method.upgrade_command("binary", None)],
+        )
+    # No command is safe to guess here: the file does not exist, and which
+    # certificate this host's nginx should serve is the operator's call.
+    return "Place the certificate nginx serves at that path, mode 644.", []
 
 
 def tls_policy_for_certificate(cert: Certificate) -> tuple[str, str]:

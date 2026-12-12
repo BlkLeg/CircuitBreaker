@@ -184,6 +184,55 @@ def test_tls_mode_and_pin_raises_when_no_cert_and_no_live_cert(monkeypatch):
         agent_install._tls_mode_and_pin(None)
 
 
+def _missing_pin(monkeypatch, cert_path: Path, method: str) -> agent_install.MissingTlsCertificate:
+    from app.core import install_method
+
+    monkeypatch.setattr(agent_install, "_live_nginx_cert_pem", lambda: None)
+    monkeypatch.setattr(agent_install, "_live_nginx_cert_path", lambda: cert_path)
+    monkeypatch.setattr(install_method, "detect_install_method", lambda: method)
+    with pytest.raises(
+        agent_install.MissingTlsCertificate, match="Cannot obtain TLS pin"
+    ) as excinfo:
+        agent_install._tls_mode_and_pin(None)
+    assert str(cert_path) in str(excinfo.value)
+    return excinfo.value
+
+
+def test_missing_pin_on_the_dev_stack_offers_make_dev_tls(monkeypatch):
+    """The dev data dir wins over the install method: a checkout says `unknown`."""
+    path = Path("/home/dev/CircuitBreaker/apps/backend/.dev-data/tls/fullchain.pem")
+    exc = _missing_pin(monkeypatch, path, "unknown")
+    assert exc.remediation == ["make dev-tls", "make dev-tls-status"]
+    assert "https://" in str(exc)
+
+
+@pytest.mark.parametrize(
+    ("method", "commands"),
+    [
+        ("docker", ["docker restart circuitbreaker"]),
+        ("compose", ["docker compose restart"]),
+    ],
+)
+def test_missing_pin_in_a_container_offers_a_restart(monkeypatch, method, commands):
+    exc = _missing_pin(monkeypatch, Path("/data/tls/fullchain.pem"), method)
+    assert exc.remediation == commands
+
+
+def test_missing_pin_on_a_native_binary_install_offers_the_upgrade_command(monkeypatch):
+    from app.core import install_method
+
+    exc = _missing_pin(monkeypatch, Path("/var/lib/circuitbreaker/tls/fullchain.pem"), "binary")
+    assert exc.remediation == [install_method.upgrade_command("binary", None)]
+    assert "--no-tls" in str(exc)
+
+
+@pytest.mark.parametrize("method", ["deb", "rpm", "apk", "arch", "appimage", "unknown"])
+def test_missing_pin_elsewhere_offers_no_guessed_command(monkeypatch, method):
+    exc = _missing_pin(monkeypatch, Path("/var/lib/circuitbreaker/tls/fullchain.pem"), method)
+    assert exc.remediation == []
+    assert "644" in str(exc)
+
+
 def test_tls_mode_and_pin_raises_for_self_signed_without_pin(monkeypatch, db_session):
     """Fail closed when self-signed cert has no available pin."""
     from datetime import timedelta

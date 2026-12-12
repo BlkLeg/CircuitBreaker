@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useToast } from '../common/Toast';
+import CopyField from '../common/CopyField';
 
 // The installer the backend hands out is a Linux shell script — agent_install
 // builds it around `useradd` and `sha256sum` — so the other two platforms are
@@ -27,7 +28,12 @@ const PUBLIC_TLS_MODE = 'public';
  * Fetching lives in AddAgentPanel, not here: the same failure has to render
  * inline *and* toast, and the panel is what owns whether the flow has started.
  */
-export default function AddAgentInstallStep({ installCommand, errorMessage, isLoading }) {
+export default function AddAgentInstallStep({
+  installCommand,
+  errorMessage,
+  remediationCommands = [],
+  isLoading,
+}) {
   const toast = useToast();
   const [platform, setPlatform] = useState(DEFAULT_PLATFORM);
   const [isCopied, setIsCopied] = useState(false);
@@ -79,6 +85,15 @@ export default function AddAgentInstallStep({ installCommand, errorMessage, isLo
           {errorMessage}
         </p>
       )}
+      {errorMessage && remediationCommands.length > 0 && (
+        <ol className="add-agent__fix" aria-label="Commands that fix this">
+          {remediationCommands.map((command) => (
+            <li key={command}>
+              <CopyField value={command} label={`command: ${command}`} />
+            </li>
+          ))}
+        </ol>
+      )}
 
       {installCommand && (
         <>
@@ -104,5 +119,6 @@ AddAgentInstallStep.propTypes = {
     script_sha256: PropTypes.string,
   }),
   errorMessage: PropTypes.string,
+  remediationCommands: PropTypes.arrayOf(PropTypes.string),
   isLoading: PropTypes.bool,
 };

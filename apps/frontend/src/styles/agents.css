@@ -369,6 +369,21 @@
   font-size: 0.76rem;
 }
 
+/* The commands that fix the error above, one copyable line each, run in order. */
+.add-agent__fix {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 6px;
+  padding-left: 1.4em;
+  font-size: 0.76rem;
+}
+
+/* The installer upgrade command is a long curl pipe; wrap it inside the panel. */
+.add-agent__fix code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* Advisories, not failures. Same shape as .add-agent__error above — frame,
    left accent, tinted ground — because an operator should read severity off
    the colour and not have to re-learn the layout. Both uses are things that

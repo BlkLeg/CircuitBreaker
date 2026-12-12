@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from slowapi.util import get_remote_address
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session
@@ -434,6 +434,13 @@ def get_install_command(
         # a re-render — never silently burns a second credential.
         return agent_install.build_install_command(
             db, server_url, endpoint_id=endpoint, enroll_token=enrollment_token
+        )
+    except agent_install.MissingTlsCertificate as exc:
+        # `remediation` sits beside `detail`, so a client that reads only
+        # `detail` still gets the whole message, and the UI can offer the
+        # commands as copyable lines.
+        return JSONResponse(
+            status_code=503, content={"detail": str(exc), "remediation": exc.remediation}
         )
     except ValueError as exc:
         # A missing or unreadable TLS certificate is an operator-fixable

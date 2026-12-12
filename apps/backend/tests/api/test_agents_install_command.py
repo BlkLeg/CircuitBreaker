@@ -67,3 +67,46 @@ async def test_install_command_uses_the_host_the_proxy_was_asked_for(
     )
 
     assert seen["server_url"] == "https://cb.example.com", seen
+
+
+# ── A missing certificate answers with commands, not only prose ──────────────
+
+
+@pytest.mark.asyncio
+async def test_missing_certificate_returns_its_remediation_commands(
+    client, auth_headers, monkeypatch
+):
+    """`remediation` rides beside `detail`; a client reading only `detail` loses nothing."""
+    from pathlib import Path
+
+    from app.core import install_method
+    from app.services import agent_install
+
+    path = Path("/data/tls/fullchain.pem")
+    monkeypatch.setattr(agent_install, "_live_nginx_cert_pem", lambda: None)
+    monkeypatch.setattr(agent_install, "_live_nginx_cert_path", lambda: path)
+    monkeypatch.setattr(install_method, "detect_install_method", lambda: "docker")
+
+    resp = await client.get("/api/v1/agents/install-command", headers=auth_headers)
+
+    assert resp.status_code == 503
+    body = resp.json()
+    assert body["remediation"] == ["docker restart circuitbreaker"]
+    assert str(path) in body["detail"]
+
+
+@pytest.mark.asyncio
+async def test_other_install_failures_keep_the_plain_detail_body(client, auth_headers, monkeypatch):
+    from app.services import agent_install
+
+    def _unreadable(db, server_url, endpoint_id=None, enroll_token=None):
+        raise ValueError("The TLS certificate at /data/tls/fullchain.pem is not readable")
+
+    monkeypatch.setattr(agent_install, "build_install_command", _unreadable)
+
+    resp = await client.get("/api/v1/agents/install-command", headers=auth_headers)
+
+    assert resp.status_code == 503
+    assert resp.json() == {
+        "detail": "The TLS certificate at /data/tls/fullchain.pem is not readable"
+    }

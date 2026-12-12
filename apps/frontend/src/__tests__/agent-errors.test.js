@@ -4,6 +4,7 @@ import {
   describeAgentEvent,
   isSecretKey,
   operatorErrorMessage,
+  operatorRemediation,
   redactSensitive,
   updateDispatchMessage,
 } from '../lib/agentErrors';
@@ -231,5 +232,36 @@ describe('updateDispatchMessage', () => {
       response: { status: 400, data: { detail: `bad manifest key ${DEVICE_PK}` } },
     });
     expect(message).not.toContain(DEVICE_PK);
+  });
+});
+
+describe('operatorRemediation', () => {
+  const withRemediation = (remediation) => ({ response: { status: 503, data: { remediation } } });
+
+  it('returns the commands the server offered, in order', () => {
+    expect(operatorRemediation(withRemediation(['make dev-tls', 'make dev-tls-status']))).toEqual([
+      'make dev-tls',
+      'make dev-tls-status',
+    ]);
+  });
+
+  it('keeps a long installer command intact', () => {
+    const upgrade =
+      'curl -fsSL https://raw.githubusercontent.com/BlkLeg/CircuitBreaker/main/install.sh | sudo bash -s -- --upgrade';
+    expect(operatorRemediation(withRemediation([upgrade]))).toEqual([upgrade]);
+  });
+
+  it('drops a command the redactor would alter rather than showing a broken one', () => {
+    const leaky = `cb-agent rotate --key ${'ab'.repeat(32)}`;
+    expect(operatorRemediation(withRemediation([leaky, 'docker restart circuitbreaker']))).toEqual([
+      'docker restart circuitbreaker',
+    ]);
+  });
+
+  it('ignores anything that is not a list of strings', () => {
+    expect(operatorRemediation({ response: { data: { detail: 'x' } } })).toEqual([]);
+    expect(operatorRemediation(withRemediation('make dev-tls'))).toEqual([]);
+    expect(operatorRemediation(withRemediation([{ cmd: 'x' }, '', 42]))).toEqual([]);
+    expect(operatorRemediation(undefined)).toEqual([]);
   });
 });
